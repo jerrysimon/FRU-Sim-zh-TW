@@ -1,0 +1,17 @@
+{
+  "files": [
+    "tc/messages.json",
+    "scripts/autoload/global.gd",
+    "scenes/fru/fru_main.gd",
+    "scripts/autoload/fru/fru_global.gd",
+    "scenes/ui/waymark_menu.gd",
+    "scenes/common/controllers/waymark_controller.gd",
+    "scenes/fru/p3/p3_apoc_enc_menu.gd",
+    "scenes/fru/p3/sequences/apoc_seq.gd",
+    "scenes/ui/fail_list.gd",
+    "scenes/ui/coords.gd",
+    "scenes/ui/info_box.gd",
+    "scenes/ui/waymark_import.gd",
+    "scripts/autoload/global_res.gd"
+  ]
+}
