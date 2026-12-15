@@ -11,7 +11,8 @@ extends CanvasLayer
 
 
 func _ready() -> void :
-	strat_button.add_item("安區基準", 4)
+	strat_button.add_item("安區基準(台服野團)", 4)
+	strat_button.fit_to_longest_item = true
 	strat_button.selected = FruSavedVariables.save_data["settings"]["p3_sa_strat"]
 	spread_pos_button.selected = FruSavedVariables.save_data["settings"]["p3_sa_swap"]
 	t1_bait_button.button_pressed = FruGlobal.p3_t1_bait

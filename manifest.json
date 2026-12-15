@@ -12,6 +12,12 @@
     "scenes/ui/coords.gd",
     "scenes/ui/info_box.gd",
     "scenes/ui/waymark_import.gd",
-    "scripts/autoload/global_res.gd"
+    "scripts/autoload/global_res.gd",
+    "scripts/autoload/fru/fru_saved_variables.gd",
+    "scenes/fru/p4/p4_ct_enc_menu.gd",
+    "scenes/fru/p4/sequences/crystal_time_seq.gd",
+    "scenes/fru/p4/p4_dd_enc_menu.gd",
+    "scenes/fru/p2/p2_enc_menu.gd",
+    "scenes/fru/p3/p3_ur_enc_menu.gd"
   ]
 }

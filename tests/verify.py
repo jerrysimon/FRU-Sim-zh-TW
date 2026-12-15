@@ -1,0 +1,65 @@
+"""Run the Windows release against a temporary save and an instrumented copy of the game."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+TESTS = ROOT / "tests"
+OLD = """[settings]
+p2_lr_strat=0
+p3_ur_strat=0
+p3_sa_strat=1
+p4_dd_strat=2
+p4_ct_strat=0
+p4_ct_am_strat=1
+[waymarks]
+active="preset_2"
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("upstream_zip", type=Path)
+    parser.add_argument("--full", action="store_true", help="Run all 64 route combinations")
+    parser.add_argument("--fps", type=int, choices=[30, 60, 120], default=60)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="fru-ct-") as tmp:
+        stage = Path(tmp)
+        for filename in ("manifest.json", "override.cfg", "場標12.json", "使用說明.md",
+                         "GLOSSARY.md", "build.py"):
+            shutil.copyfile(ROOT / filename, stage / filename)
+        shutil.copytree(ROOT / "patch", stage / "patch")
+        hook = stage / "patch/scripts/autoload/global.gd"
+        with hook.open("a", encoding="utf8", newline="\n") as script:
+            script.write("\nfunc _ready():\n\tqa_run.call_deferred()\n\n")
+            script.write((TESTS / "crystallize.gd").read_text(encoding="utf8"))
+        game = stage / "game"
+        subprocess.run([sys.executable, "-X", "utf8", str(stage / "build.py"),
+                        str(args.upstream_zip.resolve()), "--out", str(game)], check=True)
+        for mode in ("manual", "resist", "matrix"):
+            profile = stage / mode
+            folder = profile / "Waju Sims TC"
+            folder.mkdir(parents=True)
+            if mode == "manual":
+                (folder / "fru_config.cfg").write_text(OLD, encoding="ascii")
+            env = dict(os.environ, APPDATA=str(profile), LOCALAPPDATA=str(profile),
+                       CT_MODE=mode, CT_N="64" if args.full else "8",
+                       CT_OFFSET="0", CT_FPS=str(args.fps))
+            fps = args.fps if mode == "matrix" else 60
+            proc = subprocess.run([str(game / "fru-sim.exe"), "--headless", "--fixed-fps",
+                                   str(fps), "--quit-after", str(fps * 70 * 65)],
+                                  cwd=game, env=env, timeout=1800, capture_output=True,
+                                  encoding="utf8", errors="replace",
+                                  creationflags=subprocess.CREATE_NO_WINDOW)
+            if proc.returncode or "QA DONE []" not in proc.stdout or "ERROR:" in proc.stderr:
+                print(proc.stdout, proc.stderr, sep="\n")
+                raise SystemExit(f"{mode} failed")
+            print(f"{mode} passed ({fps} FPS)", flush=True)
+
+
+if __name__ == "__main__":
+    main()
