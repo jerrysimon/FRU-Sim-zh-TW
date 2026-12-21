@@ -24,10 +24,12 @@ active="preset_2"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("upstream_zip", type=Path)
-    parser.add_argument("--full", action="store_true", help="Run all 64 route combinations")
+    parser.add_argument("--darklit", action="store_true", help="Test P4-1 Darklit Dragonsong")
+    parser.add_argument("--full", action="store_true", help="Exercise every target or route in the suite")
     parser.add_argument("--fps", type=int, choices=[30, 60, 120], default=60)
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="fru-ct-") as tmp:
+    suite = "darklit" if args.darklit else "crystallize"
+    with tempfile.TemporaryDirectory(prefix=f"fru-{suite}-") as tmp:
         stage = Path(tmp)
         for filename in ("manifest.json", "override.cfg", "場標12.json", "使用說明.md",
                          "GLOSSARY.md", "build.py"):
@@ -36,11 +38,12 @@ def main():
         hook = stage / "patch/scripts/autoload/global.gd"
         with hook.open("a", encoding="utf8", newline="\n") as script:
             script.write("\nfunc _ready():\n\tqa_run.call_deferred()\n\n")
-            script.write((TESTS / "crystallize.gd").read_text(encoding="utf8"))
+            script.write((TESTS / f"{suite}.gd").read_text(encoding="utf8"))
         game = stage / "game"
         subprocess.run([sys.executable, "-X", "utf8", str(stage / "build.py"),
                         str(args.upstream_zip.resolve()), "--out", str(game)], check=True)
-        for mode in ("manual", "resist", "matrix"):
+        modes = ("darklit",) if args.darklit else ("manual", "resist", "matrix")
+        for mode in modes:
             profile = stage / mode
             folder = profile / "Waju Sims TC"
             folder.mkdir(parents=True)
@@ -49,7 +52,9 @@ def main():
             env = dict(os.environ, APPDATA=str(profile), LOCALAPPDATA=str(profile),
                        CT_MODE=mode, CT_N="64" if args.full else "8",
                        CT_OFFSET="0", CT_FPS=str(args.fps))
-            fps = args.fps if mode == "matrix" else 60
+            if args.darklit:
+                env["DD_FULL"] = "1" if args.full else "0"
+            fps = args.fps if mode in ("matrix", "darklit") else 60
             proc = subprocess.run([str(game / "fru-sim.exe"), "--headless", "--fixed-fps",
                                    str(fps), "--quit-after", str(fps * 70 * 65)],
                                   cwd=game, env=env, timeout=1800, capture_output=True,
@@ -58,6 +63,10 @@ def main():
             if proc.returncode or "QA DONE []" not in proc.stdout or "ERROR:" in proc.stderr:
                 print(proc.stdout, proc.stderr, sep="\n")
                 raise SystemExit(f"{mode} failed")
+            if args.darklit:
+                for line in proc.stdout.splitlines():
+                    if line.startswith("P4-1 "):
+                        print(line)
             print(f"{mode} passed ({fps} FPS)", flush=True)
 
 

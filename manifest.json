@@ -18,6 +18,10 @@
     "scenes/fru/p4/sequences/crystal_time_seq.gd",
     "scenes/fru/p4/p4_dd_enc_menu.gd",
     "scenes/fru/p2/p2_enc_menu.gd",
-    "scenes/fru/p3/p3_ur_enc_menu.gd"
+    "scenes/fru/p3/p3_ur_enc_menu.gd",
+    "scenes/fru/p4/sequences/darklit_seq.gd"
+  ],
+  "extends_compiled": [
+    "scenes/fru/p4/sequences/darklit_seq.gd"
   ]
 }

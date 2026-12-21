@@ -23,7 +23,7 @@ def align(file, block_size):
 
 
 def patch_resources(path):
-    files = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))["files"]
+    manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     with path.open("r+b") as pack:
         magic, version, major, minor, _, flags, base, directory = struct.unpack(
             "<4sIIIIIQQ", pack.read(40)
@@ -38,15 +38,23 @@ def patch_resources(path):
             name = pack.read(size).rstrip(b"\0").decode("utf-8")
             entries[name] = ENTRY.unpack(pack.read(ENTRY.size))
 
-        pack.seek(directory)
-        for name in files:
-            data = (ROOT / "patch" / name).read_bytes()
-            if name.endswith(".gd"):
-                del entries[name + "c"]
-                del entries[name + ".remap"]
+        def add_resource(name, data):
             align(pack, 16)
             entries[name] = (pack.tell() - base, len(data), hashlib.md5(data).digest(), 0)
             pack.write(data)
+
+        pack.seek(directory)
+        for name in manifest["files"]:
+            if name.endswith(".gd"):
+                compiled = entries.pop(name + "c")
+                del entries[name + ".remap"]
+                if name in manifest.get("extends_compiled", []):
+                    # Keep the original at a distinct Godot script path for super().
+                    parent = name.removesuffix(".gd") + "_upstream.gd"
+                    entries[parent + "c"] = compiled
+                    remap = f'[remap]\n\npath="res://{parent}c"\n'
+                    add_resource(parent + ".remap", remap.encode("utf-8"))
+            add_resource(name, (ROOT / "patch" / name).read_bytes())
 
         align(pack, 16)
         new_directory = pack.tell()
