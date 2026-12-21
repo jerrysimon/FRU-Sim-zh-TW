@@ -48,6 +48,12 @@ func move_spirit_spread():
 	move_party_dd(spread)
 
 
+func jump_hit():
+	# Only the Spirit Taker snapshot uses this hit. The later tank jumps keep their name.
+	ground_aoe_controller.spawn_circle(v2(spirit_jump_pos), JUMP_RADIUS,
+		JUMP_LIFETIME, JUMP_COLOR, [1, 1, "Spirit Taker", [party[spirit_jump_target]]])
+
+
 func move_hallowed_stacks():
 	if not uses_inner_positions():
 		super()
