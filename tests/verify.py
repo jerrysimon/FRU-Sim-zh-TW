@@ -19,6 +19,15 @@ p4_ct_am_strat=1
 [waymarks]
 active="preset_2"
 """
+P5_OLD = """[settings]
+selected_seq=5
+tw_pf_defaults=1
+p2_lr_strat=0
+p3_sa_strat=1
+p4_ct_strat=2
+[waymarks]
+active="preset_2"
+"""
 
 
 def main():
@@ -27,12 +36,15 @@ def main():
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--lifecycle", action="store_true", help="Check early exits and crystal hit messages")
     suites.add_argument("--darklit", action="store_true", help="Test P4-1 Darklit Dragonsong")
+    suites.add_argument("--pandora", action="store_true", help="Test P5 strategies, routes and assignments")
     parser.add_argument("--full", action="store_true", help="Exercise every target or route in the suite")
     parser.add_argument("--fps", type=int, choices=[30, 60, 120], default=60)
     args = parser.parse_args()
     suite = "darklit" if args.darklit else "crystallize"
     if args.lifecycle:
         suite = "lifecycle"
+    elif args.pandora:
+        suite = "pandora"
     with tempfile.TemporaryDirectory(prefix=f"fru-{suite}-") as tmp:
         stage = Path(tmp)
         for filename in ("manifest.json", "override.cfg", "場標12.json", "使用說明.md",
@@ -54,13 +66,19 @@ def main():
             folder.mkdir(parents=True)
             if mode == "manual":
                 (folder / "fru_config.cfg").write_text(OLD, encoding="ascii")
+            elif mode == "pandora":
+                (folder / "fru_config.cfg").write_text(P5_OLD, encoding="ascii")
             env = dict(os.environ, APPDATA=str(profile), LOCALAPPDATA=str(profile),
                        CT_MODE=mode, CT_N="64" if args.full else "8",
                        CT_OFFSET="0", CT_FPS=str(args.fps))
             if args.darklit:
                 env["DD_FULL"] = "1" if args.full else "0"
-            fps = args.fps if mode in ("matrix", "darklit") else 60
+            if args.pandora:
+                env["P5_FULL"] = "1" if args.full else "0"
+            fps = args.fps if mode in ("matrix", "darklit", "pandora") else 60
             frame_limit = 600 if args.lifecycle else fps * 70 * 65
+            if args.pandora:
+                frame_limit = fps * (8000 if args.full else 600)
             proc = subprocess.run([str(game / "fru-sim.exe"), "--headless", "--fixed-fps",
                                    str(fps), "--quit-after", str(frame_limit)],
                                   cwd=game, env=env, timeout=1800, capture_output=True,
@@ -68,6 +86,8 @@ def main():
                                   creationflags=subprocess.CREATE_NO_WINDOW)
             output = proc.stdout + proc.stderr
             problems = ("ERROR:", "leaked at exit", "still in use at exit")
+            if args.pandora:
+                problems += ("CastBar Error",)
             if (proc.returncode or "QA DONE []" not in proc.stdout
                     or any(problem in output for problem in problems)):
                 print(proc.stdout, proc.stderr, sep="\n")

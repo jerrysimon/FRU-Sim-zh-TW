@@ -19,9 +19,17 @@
     "scenes/fru/p4/p4_dd_enc_menu.gd",
     "scenes/fru/p2/p2_enc_menu.gd",
     "scenes/fru/p3/p3_ur_enc_menu.gd",
-    "scenes/fru/p4/sequences/darklit_seq.gd"
+    "scenes/fru/p4/sequences/darklit_seq.gd",
+    "scenes/fru/p5/p5_main.gd",
+    "scenes/fru/p5/sequences/p5_fb_seq.gd",
+    "scenes/fru/p5/sequences/p5_pr_seq.gd",
+    "scenes/fru/p5/sequences/p5_ps_seq.gd"
   ],
   "extends_compiled": [
-    "scenes/fru/p4/sequences/darklit_seq.gd"
+    "scenes/fru/p4/sequences/darklit_seq.gd",
+    "scenes/fru/p5/p5_main.gd",
+    "scenes/fru/p5/sequences/p5_fb_seq.gd",
+    "scenes/fru/p5/sequences/p5_pr_seq.gd",
+    "scenes/fru/p5/sequences/p5_ps_seq.gd"
   ]
 }

@@ -27,6 +27,9 @@ var save_data: Dictionary = {
 		"p4_ct_nuke_y_kb": true,
 		"p4_ct_mmw_am": 0,
 		"p4_ct_nuke_am": 2,
+		"p5_strat": 2,
+		"p5_mmw_dodge": 1,
+		"p5_nuke_dodge": 0,
 		"tw_pf_defaults": 1,
 	},
 
