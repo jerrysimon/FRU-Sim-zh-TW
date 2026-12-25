@@ -23,13 +23,17 @@
     "scenes/fru/p5/p5_main.gd",
     "scenes/fru/p5/sequences/p5_fb_seq.gd",
     "scenes/fru/p5/sequences/p5_pr_seq.gd",
-    "scenes/fru/p5/sequences/p5_ps_seq.gd"
+    "scenes/fru/p5/sequences/p5_ps_seq.gd",
+    "scripts/autoload/saved_variables.gd",
+    "scenes/menus/control_menu.gd"
   ],
   "extends_compiled": [
     "scenes/fru/p4/sequences/darklit_seq.gd",
     "scenes/fru/p5/p5_main.gd",
     "scenes/fru/p5/sequences/p5_fb_seq.gd",
     "scenes/fru/p5/sequences/p5_pr_seq.gd",
-    "scenes/fru/p5/sequences/p5_ps_seq.gd"
+    "scenes/fru/p5/sequences/p5_ps_seq.gd",
+    "scripts/autoload/saved_variables.gd",
+    "scenes/menus/control_menu.gd"
   ]
 }

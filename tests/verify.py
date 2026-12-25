@@ -19,6 +19,11 @@ p4_ct_am_strat=1
 [waymarks]
 active="preset_2"
 """
+OLD_CONTROLS = """[settings]
+mouse_sens=1.2
+[keybinds]
+ab1_sprint=81
+"""
 P5_OLD = """[settings]
 selected_seq=5
 tw_pf_defaults=1
@@ -37,6 +42,7 @@ def main():
     suites.add_argument("--lifecycle", action="store_true", help="Check early exits and crystal hit messages")
     suites.add_argument("--darklit", action="store_true", help="Test P4-1 Darklit Dragonsong")
     suites.add_argument("--pandora", action="store_true", help="Test P5 strategies, routes and assignments")
+    suites.add_argument("--movement", action="store_true", help="Test keyboard rebinding and legacy controls")
     parser.add_argument("--full", action="store_true", help="Exercise every target or route in the suite")
     parser.add_argument("--fps", type=int, choices=[30, 60, 120], default=60)
     args = parser.parse_args()
@@ -45,6 +51,8 @@ def main():
         suite = "lifecycle"
     elif args.pandora:
         suite = "pandora"
+    elif args.movement:
+        suite = "movement"
     with tempfile.TemporaryDirectory(prefix=f"fru-{suite}-") as tmp:
         stage = Path(tmp)
         for filename in ("manifest.json", "override.cfg", "場標12.json", "使用說明.md",
@@ -60,12 +68,16 @@ def main():
         subprocess.run([sys.executable, "-X", "utf8", str(stage / "build.py"),
                         str(args.upstream_zip.resolve()), "--out", str(game)], check=True)
         modes = ("manual", "resist", "matrix") if suite == "crystallize" else (suite,)
+        if args.movement:
+            modes = ("movement", "movement_reload")
         for mode in modes:
-            profile = stage / mode
+            profile = stage / ("movement" if args.movement else mode)
             folder = profile / "Waju Sims TC"
-            folder.mkdir(parents=True)
+            folder.mkdir(parents=True, exist_ok=mode == "movement_reload")
             if mode == "manual":
                 (folder / "fru_config.cfg").write_text(OLD, encoding="ascii")
+            elif mode == "movement":
+                (folder / "config.cfg").write_text(OLD_CONTROLS, encoding="ascii")
             elif mode == "pandora":
                 (folder / "fru_config.cfg").write_text(P5_OLD, encoding="ascii")
             env = dict(os.environ, APPDATA=str(profile), LOCALAPPDATA=str(profile),
@@ -75,8 +87,10 @@ def main():
                 env["DD_FULL"] = "1" if args.full else "0"
             if args.pandora:
                 env["P5_FULL"] = "1" if args.full else "0"
-            fps = args.fps if mode in ("matrix", "darklit", "pandora") else 60
+            fps = args.fps if mode in ("matrix", "darklit", "pandora", "movement", "movement_reload") else 60
             frame_limit = 600 if args.lifecycle else fps * 70 * 65
+            if args.movement:
+                frame_limit = 3000
             if args.pandora:
                 frame_limit = fps * (8000 if args.full else 600)
             proc = subprocess.run([str(game / "fru-sim.exe"), "--headless", "--fixed-fps",
